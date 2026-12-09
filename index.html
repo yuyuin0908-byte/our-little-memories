@@ -68,5 +68,39 @@
     <p id="message" role="status"></p>
     <footer>Since 2026.08.15 ♡</footer>
   </main>
+  
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://fqhfokzgyzxkslohfrxi.supabase.co',
+  'sb_publishable_wYVpR9rLP0q17jK8-C-_UA_ckRvpreS'
+);
+
+const form = document.getElementById('loginForm');
+const message = document.getElementById('message');
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  message.textContent = '登入中...';
+
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = '登入失敗，請檢查帳號或密碼。';
+    return;
+  }
+
+  message.textContent = '登入成功！歡迎回來 ♡';
+});
+</script>
+
 </body>
 </html>
