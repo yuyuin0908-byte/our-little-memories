@@ -1,484 +1,403 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>我們的小小回憶 ♡</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8eee9">
+  <title>回憶小屋｜Memory House</title>
+  <style>
+    * { box-sizing: border-box; }
 
-  
-/* ===== 回憶小屋登入封面 ===== */
+    :root {
+      color-scheme: light;
+      --cream: #fbf7f3;
+      --rose: #b98783;
+      --rose-dark: #ad7775;
+      --brown: #795e59;
+      --muted: #a18d84;
+      --line: #eee2dc;
+    }
 
-.login-card {
-  max-width: 480px;
-  margin: 55px auto;
-  padding: 36px 32px;
-  background: rgba(255, 252, 249, .96);
-  border: 1px solid rgba(255,255,255,.9);
-  border-radius: 30px;
-  box-shadow: 0 20px 60px rgba(120, 90, 80, .12);
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, "Noto Sans TC", sans-serif;
+      color: #514b49;
+      background: linear-gradient(135deg, #f8eee9, #e9e4df);
+    }
 
-.login-brand {
-  text-align: center;
-  color: #b98783;
-  font-size: 12px;
-  letter-spacing: 4px;
-  margin-bottom: 22px;
-}
+    .hidden { display: none !important; }
 
-.login-symbol {
-  text-align: center;
-  font-size: 38px;
-  color: #bd8987;
-  margin-bottom: 8px;
-}
+    .container {
+      width: min(100% - 32px, 760px);
+      margin: 40px auto;
+    }
 
-.login-title {
-  margin: 0;
-  font-size: 32px;
-  letter-spacing: 3px;
-  color: #795e59;
-}
+    .card {
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid rgba(255, 255, 255, .92);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 40px rgba(120, 102, 92, .09);
+    }
 
-.login-subtitle {
-  text-align: center;
-  color: #a18d84;
-  font-size: 14px;
-  line-height: 1.9;
-  margin: 12px 0 24px;
-}
+    h1, h2 { text-align: center; }
+    h1 { color: #a77c79; }
 
-.login-art {
-  position: relative;
-  height: 155px;
-  margin: 20px 0 28px;
-  border-radius: 22px;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 25% 30%, #fff8ed 0 8%, transparent 9%),
-    radial-gradient(circle at 75% 70%, #f4d9d1 0 12%, transparent 13%),
-    linear-gradient(135deg, #ead8ce, #f7eae2, #e9d9d0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    .subtitle {
+      text-align: center;
+      color: #9d8c86;
+      line-height: 1.8;
+    }
 
-.login-art::before {
-  content: "♡";
-  position: absolute;
-  font-size: 100px;
-  color: rgba(185,135,131,.35);
-  transform: rotate(-12deg);
-}
+    input, textarea {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid #e6dcd7;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fffdfb;
+    }
 
-.login-art::after {
-  content: "OUR LITTLE WORLD";
-  position: absolute;
-  bottom: 20px;
-  font-size: 10px;
-  letter-spacing: 4px;
-  color: #9b7770;
-}
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #c99b94;
+      box-shadow: 0 0 0 3px rgba(185, 135, 131, .12);
+    }
 
-.login-form input {
-  background: #fbf7f3;
-  border: 1px solid #eee2dc;
-  padding: 15px;
-  border-radius: 14px;
-}
+    textarea { min-height: 110px; resize: vertical; }
 
-.login-form input:focus {
-  outline: none;
-  border-color: #c99b94;
-  box-shadow: 0 0 0 3px rgba(185,135,131,.12);
-}
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 18px;
+      background: var(--rose);
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      transition: opacity .2s ease, transform .2s ease;
+    }
 
-.login-button {
-  width: 100%;
-  margin-top: 20px;
-  padding: 15px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #c99b94, #ad7775);
-  letter-spacing: 2px;
-}
+    button:hover { opacity: .88; }
+    button:focus-visible { outline: 3px solid #795e59; outline-offset: 3px; }
 
-.login-footer {
-  margin-top: 25px;
-  text-align: center;
-  color: #b5a49c;
-  font-size: 12px;
-  letter-spacing: 1px;
-}
+    .primary { width: 100%; margin-top: 18px; }
+    .logout { display: block; margin: 20px auto 0; background: #b9aaa4; }
 
-@media (max-width: 520px) {
-  .login-card {
-    margin: 24px auto;
-    padding: 28px 22px;
-  }
+    #loginMessage, #memoryMessage {
+      text-align: center;
+      min-height: 22px;
+      color: #a77c79;
+    }
 
-  .login-title {
-    font-size: 28px;
-  }
-}
+    .memory {
+      background: #fffaf7;
+      border: 1px solid #eee1dc;
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 15px;
+    }
 
-<style>
-* { box-sizing: border-box; }
+    .memory h3 { margin-top: 0; color: #a77c79; }
+    .memory p { white-space: pre-wrap; line-height: 1.7; }
+    .memory small { color: #aa9992; }
+    .delete { display: block; margin-top: 10px; background: #c5a6a1; font-size: 13px; }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: #514b49;
-  background: linear-gradient(135deg,#f8eee9,#e9e4df);
-}
+    footer {
+      text-align: center;
+      color: #b2a49e;
+      font-size: 12px;
+      margin: 30px 0;
+    }
 
-.hidden { display: none !important; }
+    /* 登入封面 */
+    .login-shell {
+      min-height: calc(100vh - 48px);
+      display: grid;
+      align-items: center;
+      padding: 24px 0;
+    }
 
-.container {
-  width: min(100% - 32px, 760px);
-  margin: 40px auto;
-}
+    .login-card {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 36px 32px;
+      background: rgba(255, 252, 249, .96);
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 30px;
+      box-shadow: 0 20px 60px rgba(120, 90, 80, .12);
+    }
 
-.card {
-  background: rgba(255,255,255,.9);
-  border: 1px solid white;
-  border-radius: 24px;
-  padding: 28px;
-  box-shadow: 0 12px 40px #78665c18;
-}
+    .login-brand {
+      text-align: center;
+      color: var(--rose);
+      font-size: 12px;
+      letter-spacing: 4px;
+      margin-bottom: 22px;
+    }
 
-h1,h2 { text-align: center; }
+    .login-symbol {
+      text-align: center;
+      font-size: 38px;
+      line-height: 1.2;
+      color: #bd8987;
+      margin-bottom: 8px;
+    }
 
-h1 { color: #a77c79; }
+    .login-title {
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 3px;
+      color: var(--brown);
+    }
 
-.subtitle {
-  text-align: center;
-  color: #9d8c86;
-  line-height: 1.8;
-}
+    .login-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+      margin: 12px 0 24px;
+    }
 
-input, textarea {
-  width: 100%;
-  padding: 14px;
-  margin-top: 12px;
-  border: 1px solid #e6dcd7;
-  border-radius: 12px;
-  font-size: 15px;
-  font-family: inherit;
-}
+    .login-art {
+      position: relative;
+      height: 155px;
+      margin: 20px 0 28px;
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 25% 30%, #fff8ed 0 8%, transparent 9%),
+        radial-gradient(circle at 75% 70%, #f4d9d1 0 12%, transparent 13%),
+        linear-gradient(135deg, #ead8ce, #f7eae2, #e9d9d0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-textarea {
-  min-height: 110px;
-  resize: vertical;
-}
+    .login-art::before {
+      content: "♡";
+      position: absolute;
+      font-size: 100px;
+      color: rgba(185, 135, 131, .35);
+      transform: rotate(-12deg);
+    }
 
-button {
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 18px;
-  background: #b98783;
-  color: white;
-  font-size: 15px;
-  cursor: pointer;
-}
+    .login-art::after {
+      content: "OUR LITTLE WORLD";
+      position: absolute;
+      bottom: 20px;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: #9b7770;
+    }
 
-button:hover { opacity: .85; }
+    .login-form input { background: #fbf7f3; }
 
-.primary {
-  width: 100%;
-  margin-top: 18px;
-}
+    .login-button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #c99b94, var(--rose-dark));
+      letter-spacing: 2px;
+    }
 
-.logout {
-  display: block;
-  margin: 20px auto 0;
-  background: #b9aaa4;
-}
+    .login-footer {
+      margin-top: 25px;
+      text-align: center;
+      color: #a9958d;
+      font-size: 12px;
+      letter-spacing: 1px;
+      line-height: 1.8;
+    }
 
-#message {
-  text-align: center;
-  min-height: 22px;
-  color: #a77c79;
-}
-
-.memory {
-  background: #fffaf7;
-  border: 1px solid #eee1dc;
-  border-radius: 16px;
-  padding: 18px;
-  margin-top: 15px;
-}
-
-.memory h3 { margin-top: 0; color: #a77c79; }
-.memory p { white-space: pre-wrap; line-height: 1.7; }
-.memory small { color: #aa9992; }
-
-.delete {
-  background: #c5a6a1;
-  margin-top: 10px;
-  font-size: 13px;
-}
-
-footer {
-  text-align: center;
-  color: #b2a49e;
-  font-size: 12px;
-  margin: 30px 0;
-}
-</style>
+    @media (max-width: 520px) {
+      .container { width: min(100% - 24px, 760px); margin: 12px auto; }
+      .login-shell { min-height: calc(100vh - 24px); padding: 12px 0; }
+      .login-card { padding: 30px 22px; border-radius: 26px; }
+      .login-title { font-size: 28px; }
+      .login-art { height: 135px; }
+      .card { padding: 22px 18px; }
+    }
+  </style>
 </head>
-
 <body>
+  <main class="container">
+    <!-- 登入畫面：只顯示網站名稱與通用封面文字 -->
+    <section class="login-shell" id="loginPage">
+      <div class="login-card">
+        <div class="login-brand">MEMORY HOUSE</div>
+        <div class="login-symbol" aria-hidden="true">♡</div>
+        <h1 class="login-title">回憶小屋</h1>
+        <p class="login-subtitle">把平凡的日子，收藏成特別的回憶。</p>
+        <div class="login-art" aria-hidden="true"></div>
 
-<main class="container">
+        <form id="loginForm" class="login-form">
+          <label class="hidden" for="email">電子郵件</label>
+          <input id="email" type="email" placeholder="電子郵件" autocomplete="email" required>
+          <label class="hidden" for="password">密碼</label>
+          <input id="password" type="password" placeholder="密碼" autocomplete="current-password" required>
+          <button class="login-button" type="submit">登入 ♡</button>
+        </form>
 
- 
-<!-- 登入畫面 -->
-<section class="card login-card" id="loginPage">
-
-  <div class="login-brand">MEMORY HOUSE</div>
-
-  <div class="login-symbol">♡</div>
-
-  <h1 class="login-title">回憶小屋</h1>
-
-  <p class="login-subtitle">
-    把平凡的日子，收藏成特別的回憶。
-  </p>
-
-  <div class="login-art"></div>
-
-  <form id="loginForm" class="login-form">
-    <input
-      id="email"
-      type="email"
-      placeholder="電子郵件"
-      required
-    >
-
-    <input
-      id="password"
-      type="password"
-      placeholder="密碼"
-      required
-    >
-
-    <button class="login-button" type="submit">
-      登入 ♡
-    </button>
-  </form>
-
-  <p id="loginMessage" role="status"></p>
-
-  <div class="login-footer">
-    私人回憶空間 · 專屬於兩個人的小世界
-  </div>
-
-</section>
-
-
-  <!-- 回憶首頁 -->
-  <section id="homePage" class="hidden">
-    <div class="card">
-      <h1>我們的小小回憶 ♡</h1>
-      <h2>廖奕傑 ♡ 黃怡蒨</h2>
-      <p class="subtitle">
-        LYJ ♡ HYQ<br>
-        從 2026 年 8 月 16 日開始
-      </p>
-
-      <hr style="border:0;border-top:1px solid #eee1dc;margin:25px 0;">
-
-      <h2>寫下一段回憶 ✨</h2>
-
-      <form id="memoryForm">
-        <input id="memoryTitle" placeholder="這段回憶的標題" required>
-        <textarea id="memoryContent" placeholder="今天發生了什麼呢？"></textarea>
-        <input id="memoryDate" type="date" required>
-        <button class="primary" type="submit">收藏這段回憶 ♡</button>
-      </form>
-
-      <p id="memoryMessage" role="status"></p>
-    </div>
-
-    <div class="card" style="margin-top:22px;">
-      <h2>我們的回憶日記 ♡</h2>
-      <div id="memoryList">
-        <p class="subtitle">正在讀取回憶...</p>
+        <p id="loginMessage" role="status" aria-live="polite"></p>
+        <div class="login-footer">私人回憶空間 · 專屬於兩個人的小世界</div>
       </div>
-    </div>
+    </section>
 
-    <button class="logout" id="logoutButton">登出</button>
-    <footer>LYJ ♡ HYQ · Since 2026.08.16</footer>
-  </section>
+    <!-- 登入後的回憶首頁 -->
+    <section id="homePage" class="hidden">
+      <div class="card">
+        <h1>回憶小屋 ♡</h1>
+        <p class="subtitle">把平凡的日子，收藏成特別的回憶。</p>
+        <hr style="border:0;border-top:1px solid #eee1dc;margin:25px 0;">
+        <h2>寫下一段回憶 ✨</h2>
 
-</main>
+        <form id="memoryForm">
+          <input id="memoryTitle" placeholder="這段回憶的標題" aria-label="這段回憶的標題" required>
+          <textarea id="memoryContent" placeholder="今天發生了什麼呢？" aria-label="回憶內容"></textarea>
+          <input id="memoryDate" type="date" aria-label="回憶日期" required>
+          <button class="primary" type="submit">收藏這段回憶 ♡</button>
+        </form>
+        <p id="memoryMessage" role="status" aria-live="polite"></p>
+      </div>
 
-<script type="module">
-import { createClient } from
-'https://esm.sh/@supabase/supabase-js@2';
+      <div class="card" style="margin-top:22px;">
+        <h2>我們的回憶日記 ♡</h2>
+        <div id="memoryList"><p class="subtitle">正在讀取回憶...</p></div>
+      </div>
 
-const supabase = createClient(
-  'https://fqhfokzgyzxkslohfrxi.supabase.co',
-  'sb_publishable_wYVpR9rLP0q17jK8-C-_UA_ckRvpreS'
-);
+      <button class="logout" id="logoutButton" type="button">登出</button>
+      <footer>私人回憶空間 · 專屬於兩個人的小世界</footer>
+    </section>
+  </main>
 
-const loginPage = document.getElementById('loginPage');
-const homePage = document.getElementById('homePage');
-const loginMessage = document.getElementById('loginMessage');
-const memoryMessage = document.getElementById('memoryMessage');
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-function showPage(isLoggedIn) {
-  loginPage.classList.toggle('hidden', isLoggedIn);
-  homePage.classList.toggle('hidden', !isLoggedIn);
-}
+    const supabase = createClient(
+      'https://fqhfokzgyzxkslohfrxi.supabase.co',
+      'sb_publishable_wYVpR9rLP0q17jK8-C-_UA_ckRvpreS'
+    );
 
-function today() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - offset).toISOString().slice(0,10);
-}
+    const loginPage = document.getElementById('loginPage');
+    const homePage = document.getElementById('homePage');
+    const loginMessage = document.getElementById('loginMessage');
+    const memoryMessage = document.getElementById('memoryMessage');
 
-document.getElementById('memoryDate').value = today();
+    function showPage(isLoggedIn) {
+      loginPage.classList.toggle('hidden', isLoggedIn);
+      homePage.classList.toggle('hidden', !isLoggedIn);
+    }
 
-async function loadMemories() {
-  const list = document.getElementById('memoryList');
-  list.textContent = '正在讀取回憶...';
+    function today() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+    }
 
-  const { data, error } = await supabase
-    .from('memories')
-    .select('*')
-    .order('memory_date', { ascending: false });
+    document.getElementById('memoryDate').value = today();
 
-  if (error) {
-    list.textContent = '讀取失敗，請稍後再試。';
-    return;
-  }
+    async function loadMemories() {
+      const list = document.getElementById('memoryList');
+      list.textContent = '正在讀取回憶...';
 
-  list.replaceChildren();
-
-  if (!data.length) {
-    list.textContent = '還沒有回憶，來收藏第一段吧！♡';
-    return;
-  }
-
-  for (const item of data) {
-    const article = document.createElement('article');
-    article.className = 'memory';
-
-    const title = document.createElement('h3');
-    title.textContent = item.title;
-
-    const date = document.createElement('small');
-    date.textContent = item.memory_date;
-
-    const content = document.createElement('p');
-    content.textContent = item.content || '';
-
-    const remove = document.createElement('button');
-    remove.className = 'delete';
-    remove.textContent = '刪除這段回憶';
-    remove.addEventListener('click', async () => {
-      if (!confirm('確定要刪除這段回憶嗎？')) return;
-
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('memories')
-        .delete()
-        .eq('id', item.id);
+        .select('*')
+        .order('memory_date', { ascending: false });
 
       if (error) {
-        alert('刪除失敗，請稍後再試。');
-      } else {
-        loadMemories();
+        list.textContent = '讀取失敗，請稍後再試。';
+        return;
       }
+
+      list.replaceChildren();
+      if (!data.length) {
+        list.textContent = '還沒有回憶，來收藏第一段吧！♡';
+        return;
+      }
+
+      for (const item of data) {
+        const article = document.createElement('article');
+        article.className = 'memory';
+        const title = document.createElement('h3');
+        title.textContent = item.title;
+        const date = document.createElement('small');
+        date.textContent = item.memory_date;
+        const content = document.createElement('p');
+        content.textContent = item.content || '';
+        const remove = document.createElement('button');
+        remove.className = 'delete';
+        remove.textContent = '刪除這段回憶';
+        remove.addEventListener('click', async () => {
+          if (!confirm('確定要刪除這段回憶嗎？')) return;
+          const { error } = await supabase.from('memories').delete().eq('id', item.id);
+          if (error) alert('刪除失敗，請稍後再試。');
+          else await loadMemories();
+        });
+        article.append(title, date, content, remove);
+        list.append(article);
+      }
+    }
+
+    async function checkSession() {
+      const { data } = await supabase.auth.getSession();
+      showPage(!!data.session);
+      if (data.session) await loadMemories();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      loginMessage.textContent = '登入中...';
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginMessage.textContent = '登入失敗，請檢查帳號或密碼。';
+        return;
+      }
+      loginMessage.textContent = '';
+      showPage(true);
+      await loadMemories();
     });
 
-    article.append(title, date, content, remove);
-    list.append(article);
-  }
-}
+    document.getElementById('memoryForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      memoryMessage.textContent = '收藏中...';
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        memoryMessage.textContent = '登入狀態已失效，請重新登入。';
+        showPage(false);
+        return;
+      }
+      const title = document.getElementById('memoryTitle').value.trim();
+      const content = document.getElementById('memoryContent').value;
+      const memory_date = document.getElementById('memoryDate').value;
+      const { error } = await supabase.from('memories').insert({ title, content, memory_date });
+      if (error) {
+        memoryMessage.textContent = '收藏失敗，請稍後再試。';
+        return;
+      }
+      memoryMessage.textContent = '這段回憶已經收藏好了 ♡';
+      document.getElementById('memoryForm').reset();
+      document.getElementById('memoryDate').value = today();
+      await loadMemories();
+    });
 
-async function checkSession() {
-  const { data } = await supabase.auth.getSession();
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      showPage(false);
+    });
 
-  showPage(!!data.session);
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') showPage(false);
+    });
 
-  if (data.session) {
-    await loadMemories();
-  }
-}
-
-document.getElementById('loginForm')
-.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  loginMessage.textContent = '登入中...';
-
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
-
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    loginMessage.textContent = '登入失敗，請檢查帳號或密碼。';
-    return;
-  }
-
-  loginMessage.textContent = '';
-  showPage(true);
-  await loadMemories();
-});
-
-document.getElementById('memoryForm')
-.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  memoryMessage.textContent = '收藏中...';
-
-  const { data: sessionData } = await supabase.auth.getSession();
-
-  if (!sessionData.session) {
-    memoryMessage.textContent = '登入狀態已失效，請重新登入。';
-    showPage(false);
-    return;
-  }
-
-  const title = document.getElementById('memoryTitle').value.trim();
-  const content = document.getElementById('memoryContent').value;
-  const memory_date = document.getElementById('memoryDate').value;
-
-  const { error } = await supabase
-    .from('memories')
-    .insert({ title, content, memory_date });
-
-  if (error) {
-    memoryMessage.textContent = '收藏失敗，請稍後再試。';
-    return;
-  }
-
-  memoryMessage.textContent = '這段回憶已經收藏好了 ♡';
-  document.getElementById('memoryForm').reset();
-  document.getElementById('memoryDate').value = today();
-
-  await loadMemories();
-});
-
-document.getElementById('logoutButton')
-.addEventListener('click', async () => {
-  await supabase.auth.signOut();
-  showPage(false);
-});
-
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_OUT') {
-    showPage(false);
-  }
-});
-
-checkSession();
-</script>
-
+    checkSession();
+  </script>
 </body>
 </html>
