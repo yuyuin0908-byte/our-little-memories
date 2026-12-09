@@ -2,104 +2,341 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Our Little Memories ♡</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      font-family: Arial, sans-serif;
-      color: #514b49;
-      background: linear-gradient(135deg, #f8eee9, #e9e4df);
-    }
-    .login {
-      width: min(100%, 390px);
-      padding: 38px 30px;
-      text-align: center;
-      background: rgba(255,255,255,.86);
-      border: 1px solid white;
-      border-radius: 24px;
-      box-shadow: 0 15px 45px #78665c20;
-    }
-    .heart { font-size: 36px; }
-    h1 { font-size: 27px; margin: 12px 0 8px; }
-    p { color: #938783; font-size: 14px; }
-    input {
-      width: 100%;
-      padding: 14px;
-      margin-top: 14px;
-      border: 1px solid #e6dcd7;
-      border-radius: 12px;
-      font-size: 15px;
-      outline-color: #c99f9b;
-    }
-    button {
-      width: 100%;
-      margin-top: 20px;
-      padding: 14px;
-      border: 0;
-      border-radius: 12px;
-      color: white;
-      background: #b98783;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    #message { min-height: 20px; }
-    footer { margin-top: 28px; font-size: 12px; color: #aaa09b; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我們的小小回憶 ♡</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #514b49;
+  background: linear-gradient(135deg,#f8eee9,#e9e4df);
+}
+
+.hidden { display: none !important; }
+
+.container {
+  width: min(100% - 32px, 760px);
+  margin: 40px auto;
+}
+
+.card {
+  background: rgba(255,255,255,.9);
+  border: 1px solid white;
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 12px 40px #78665c18;
+}
+
+h1,h2 { text-align: center; }
+
+h1 { color: #a77c79; }
+
+.subtitle {
+  text-align: center;
+  color: #9d8c86;
+  line-height: 1.8;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 1px solid #e6dcd7;
+  border-radius: 12px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 18px;
+  background: #b98783;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover { opacity: .85; }
+
+.primary {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.logout {
+  display: block;
+  margin: 20px auto 0;
+  background: #b9aaa4;
+}
+
+#message {
+  text-align: center;
+  min-height: 22px;
+  color: #a77c79;
+}
+
+.memory {
+  background: #fffaf7;
+  border: 1px solid #eee1dc;
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 15px;
+}
+
+.memory h3 { margin-top: 0; color: #a77c79; }
+.memory p { white-space: pre-wrap; line-height: 1.7; }
+.memory small { color: #aa9992; }
+
+.delete {
+  background: #c5a6a1;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+footer {
+  text-align: center;
+  color: #b2a49e;
+  font-size: 12px;
+  margin: 30px 0;
+}
+</style>
 </head>
+
 <body>
-  <main class="login">
-    <div class="heart">♡</div>
-    <h1>Our Little Memories</h1>
-    <p>Every little moment, worth remembering.</p>
+
+<main class="container">
+
+  <!-- 登入畫面 -->
+  <section class="card" id="loginPage">
+    <h1>♡</h1>
+    <h1>我們的小小回憶</h1>
+    <p class="subtitle">
+      廖奕傑 ♡ 黃怡蒨<br>
+      LYJ ♡ HYQ<br>
+      把每一個值得珍藏的瞬間，好好留下來。
+    </p>
 
     <form id="loginForm">
       <input id="email" type="email" placeholder="電子郵件" required>
       <input id="password" type="password" placeholder="密碼" required>
-      <button type="submit">登入我們的回憶</button>
+      <button class="primary" type="submit">進入我們的回憶 ♡</button>
     </form>
 
-    <p id="message" role="status"></p>
-    <footer>Since 2026.08.15 ♡</footer>
-  </main>
-  
+    <p id="loginMessage" role="status"></p>
+    <footer>從 2026 年 8 月 16 日開始 ♡</footer>
+  </section>
+
+  <!-- 回憶首頁 -->
+  <section id="homePage" class="hidden">
+    <div class="card">
+      <h1>我們的小小回憶 ♡</h1>
+      <h2>廖奕傑 ♡ 黃怡蒨</h2>
+      <p class="subtitle">
+        LYJ ♡ HYQ<br>
+        從 2026 年 8 月 16 日開始
+      </p>
+
+      <hr style="border:0;border-top:1px solid #eee1dc;margin:25px 0;">
+
+      <h2>寫下一段回憶 ✨</h2>
+
+      <form id="memoryForm">
+        <input id="memoryTitle" placeholder="這段回憶的標題" required>
+        <textarea id="memoryContent" placeholder="今天發生了什麼呢？"></textarea>
+        <input id="memoryDate" type="date" required>
+        <button class="primary" type="submit">收藏這段回憶 ♡</button>
+      </form>
+
+      <p id="memoryMessage" role="status"></p>
+    </div>
+
+    <div class="card" style="margin-top:22px;">
+      <h2>我們的回憶日記 ♡</h2>
+      <div id="memoryList">
+        <p class="subtitle">正在讀取回憶...</p>
+      </div>
+    </div>
+
+    <button class="logout" id="logoutButton">登出</button>
+    <footer>LYJ ♡ HYQ · Since 2026.08.16</footer>
+  </section>
+
+</main>
+
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
 
 const supabase = createClient(
   'https://fqhfokzgyzxkslohfrxi.supabase.co',
   'sb_publishable_wYVpR9rLP0q17jK8-C-_UA_ckRvpreS'
 );
 
-const form = document.getElementById('loginForm');
-const message = document.getElementById('message');
+const loginPage = document.getElementById('loginPage');
+const homePage = document.getElementById('homePage');
+const loginMessage = document.getElementById('loginMessage');
+const memoryMessage = document.getElementById('memoryMessage');
 
-form.addEventListener('submit', async (event) => {
+function showPage(isLoggedIn) {
+  loginPage.classList.toggle('hidden', isLoggedIn);
+  homePage.classList.toggle('hidden', !isLoggedIn);
+}
+
+function today() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0,10);
+}
+
+document.getElementById('memoryDate').value = today();
+
+async function loadMemories() {
+  const list = document.getElementById('memoryList');
+  list.textContent = '正在讀取回憶...';
+
+  const { data, error } = await supabase
+    .from('memories')
+    .select('*')
+    .order('memory_date', { ascending: false });
+
+  if (error) {
+    list.textContent = '讀取失敗，請稍後再試。';
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data.length) {
+    list.textContent = '還沒有回憶，來收藏第一段吧！♡';
+    return;
+  }
+
+  for (const item of data) {
+    const article = document.createElement('article');
+    article.className = 'memory';
+
+    const title = document.createElement('h3');
+    title.textContent = item.title;
+
+    const date = document.createElement('small');
+    date.textContent = item.memory_date;
+
+    const content = document.createElement('p');
+    content.textContent = item.content || '';
+
+    const remove = document.createElement('button');
+    remove.className = 'delete';
+    remove.textContent = '刪除這段回憶';
+    remove.addEventListener('click', async () => {
+      if (!confirm('確定要刪除這段回憶嗎？')) return;
+
+      const { error } = await supabase
+        .from('memories')
+        .delete()
+        .eq('id', item.id);
+
+      if (error) {
+        alert('刪除失敗，請稍後再試。');
+      } else {
+        loadMemories();
+      }
+    });
+
+    article.append(title, date, content, remove);
+    list.append(article);
+  }
+}
+
+async function checkSession() {
+  const { data } = await supabase.auth.getSession();
+
+  showPage(!!data.session);
+
+  if (data.session) {
+    await loadMemories();
+  }
+}
+
+document.getElementById('loginForm')
+.addEventListener('submit', async (event) => {
   event.preventDefault();
-
-  message.textContent = '登入中...';
+  loginMessage.textContent = '登入中...';
 
   const email = document.getElementById('email').value;
   const password = document.getElementById('password').value;
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { error } = await supabase.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) {
-    message.textContent = '登入失敗，請檢查帳號或密碼。';
+    loginMessage.textContent = '登入失敗，請檢查帳號或密碼。';
     return;
   }
 
-  message.textContent = '登入成功！歡迎回來 ♡';
+  loginMessage.textContent = '';
+  showPage(true);
+  await loadMemories();
 });
+
+document.getElementById('memoryForm')
+.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  memoryMessage.textContent = '收藏中...';
+
+  const { data: sessionData } = await supabase.auth.getSession();
+
+  if (!sessionData.session) {
+    memoryMessage.textContent = '登入狀態已失效，請重新登入。';
+    showPage(false);
+    return;
+  }
+
+  const title = document.getElementById('memoryTitle').value.trim();
+  const content = document.getElementById('memoryContent').value;
+  const memory_date = document.getElementById('memoryDate').value;
+
+  const { error } = await supabase
+    .from('memories')
+    .insert({ title, content, memory_date });
+
+  if (error) {
+    memoryMessage.textContent = '收藏失敗，請稍後再試。';
+    return;
+  }
+
+  memoryMessage.textContent = '這段回憶已經收藏好了 ♡';
+  document.getElementById('memoryForm').reset();
+  document.getElementById('memoryDate').value = today();
+
+  await loadMemories();
+});
+
+document.getElementById('logoutButton')
+.addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  showPage(false);
+});
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_OUT') {
+    showPage(false);
+  }
+});
+
+checkSession();
 </script>
 
 </body>
