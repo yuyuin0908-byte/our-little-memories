@@ -214,6 +214,24 @@
       line-height: 1.8;
     }
 
+
+    /* 共享空間 */
+    .space-card { margin-bottom: 22px; }
+    .space-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+    .space-top h2 { margin:0 0 7px; color:var(--brown); text-align:left; }
+    .space-note { margin:0; color:var(--muted); font-size:13px; line-height:1.7; }
+    .space-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; margin-top:18px; }
+    .space-controls select { margin:0; }
+    select { width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; background:#fffdfb; color:#514b49; font:inherit; }
+    .member-strip { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .member-pill { padding:8px 11px; border-radius:999px; background:#f7eee9; color:#866964; font-size:12px; }
+    .invite-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; margin-top:14px; }
+    .invite-tools input { margin:0; min-width:0; font-size:13px; }
+    .invite-button { margin-top:16px; }
+    .space-status { min-height:20px; margin:10px 0 0; color:#9d7770; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+    button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .secondary-button { background:#eee3dd; color:#795e59; }
+    .signup-button { width:100%; margin-top:10px; background:#eee3dd; color:#795e59; }
     @media (max-width: 520px) {
       .container { width: min(100% - 24px, 760px); margin: 12px auto; }
       .login-shell { min-height: calc(100vh - 24px); padding: 12px 0; }
@@ -221,6 +239,9 @@
       .login-title { font-size: 28px; }
       .login-art { height: 135px; }
       .card { padding: 22px 18px; }
+      .space-top { display:block; }
+      .space-controls { grid-template-columns:1fr; }
+      .invite-tools { grid-template-columns:1fr; }
     }
   </style>
 </head>
@@ -241,6 +262,7 @@
           <label class="hidden" for="password">密碼</label>
           <input id="password" type="password" placeholder="密碼" autocomplete="current-password" required>
           <button class="login-button" type="submit">登入 ♡</button>
+          <button class="signup-button" id="signupButton" type="button">建立新帳號</button>
         </form>
 
         <p id="loginMessage" role="status" aria-live="polite"></p>
@@ -250,6 +272,31 @@
 
     <!-- 登入後的回憶首頁 -->
     <section id="homePage" class="hidden">
+      <div class="card space-card">
+        <div class="space-top">
+          <div>
+            <h2>我們的回憶空間 ♡</h2>
+            <p class="space-note">每個人用自己的帳號，加入同一個空間一起收藏回憶。</p>
+          </div>
+          <span class="member-pill" id="memberCount">載入成員中…</span>
+        </div>
+        <div class="space-controls">
+          <label class="hidden" for="spaceSelector">選擇回憶空間</label>
+          <select id="spaceSelector" aria-label="選擇回憶空間"></select>
+          <button id="createSpaceButton" class="secondary-button" type="button">建立新空間</button>
+        </div>
+        <div class="member-strip" id="memberList"></div>
+        <label class="space-note" for="inviteEmail">邀請對方的電子郵件</label>
+        <input id="inviteEmail" type="email" placeholder="對方註冊 Supabase 的電子郵件" autocomplete="email">
+        <button id="inviteButton" class="primary invite-button" type="button">建立邀請連結 ♡</button>
+        <div class="invite-tools hidden" id="inviteLinkArea">
+          <label class="hidden" for="inviteLink">邀請連結</label>
+          <input id="inviteLink" type="url" readonly aria-label="邀請連結">
+          <button id="copyInviteButton" class="secondary-button" type="button">複製連結</button>
+        </div>
+        <p class="space-status" id="spaceStatus" role="status" aria-live="polite">正在讀取空間…</p>
+        <p class="space-note">邀請連結有效 7 天且只能使用一次。請私下傳給對方；對方需要登入或建立自己的帳號才能加入。</p>
+      </div>
       <div class="card">
         <h1>回憶小屋 ♡</h1>
         <p class="subtitle">把平凡的日子，收藏成特別的回憶。</p>
@@ -287,6 +334,13 @@
     const homePage = document.getElementById('homePage');
     const loginMessage = document.getElementById('loginMessage');
     const memoryMessage = document.getElementById('memoryMessage');
+    const spaceStatus = document.getElementById('spaceStatus');
+    const spaceSelector = document.getElementById('spaceSelector');
+    const inviteButton = document.getElementById('inviteButton');
+    const inviteLinkArea = document.getElementById('inviteLinkArea');
+    let currentUser = null;
+    let spaces = [];
+    let activeCoupleId = null;
 
     function showPage(isLoggedIn) {
       loginPage.classList.toggle('hidden', isLoggedIn);
@@ -299,22 +353,153 @@
       return new Date(now.getTime() - offset).toISOString().slice(0, 10);
     }
 
-    document.getElementById('memoryDate').value = today();
+    function getInviteToken() {
+      return new URL(window.location.href).searchParams.get('invite');
+    }
+
+    function cleanInviteFromUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('invite');
+      window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+    }
+
+    function authRedirectUrl() {
+      const url = new URL(window.location.pathname, window.location.origin);
+      const token = getInviteToken();
+      if (token) url.searchParams.set('invite', token);
+      return url.toString();
+    }
+
+    function showDatabaseSetupMessage() {
+      spaceStatus.textContent = '共享空間資料庫尚未設定。請先在 Supabase 執行專案中的 supabase-shared-spaces.sql。';
+      document.getElementById('memoryList').textContent = '完成 Supabase 空間設定後，這裡會顯示該空間的回憶。';
+      inviteButton.disabled = true;
+    }
+
+    async function loadSpaces(preferredId = null) {
+      spaceStatus.textContent = '正在讀取空間…';
+      const { data: membershipRows, error: membershipError } = await supabase
+        .from('couple_members')
+        .select('couple_id')
+        .eq('user_id', currentUser.id);
+
+      if (membershipError) {
+        showDatabaseSetupMessage();
+        return;
+      }
+
+      const ids = [...new Set((membershipRows || []).map(row => row.couple_id))];
+      spaces = [];
+      if (ids.length) {
+        const { data, error } = await supabase
+          .from('couples')
+          .select('id, name')
+          .in('id', ids)
+          .order('created_at', { ascending: true });
+        if (error) {
+          showDatabaseSetupMessage();
+          return;
+        }
+        spaces = data || [];
+      }
+
+      spaceSelector.replaceChildren();
+      for (const space of spaces) {
+        const option = document.createElement('option');
+        option.value = space.id;
+        option.textContent = space.name;
+        spaceSelector.append(option);
+      }
+
+      if (!spaces.length) {
+        activeCoupleId = null;
+        spaceSelector.disabled = true;
+        inviteButton.disabled = true;
+        document.getElementById('memberCount').textContent = '尚無空間';
+        document.getElementById('memberList').replaceChildren();
+        spaceStatus.textContent = '先建立一個空間，或打開對方傳來的邀請連結加入。';
+        document.getElementById('memoryList').textContent = '建立或加入空間後，就能開始收藏回憶。';
+        inviteLinkArea.classList.add('hidden');
+        return;
+      }
+
+      spaceSelector.disabled = false;
+      const savedId = localStorage.getItem(`memory-house-space-${currentUser.id}`);
+      const selected = spaces.find(item => item.id === preferredId)
+        || spaces.find(item => item.id === savedId)
+        || spaces[0];
+      activeCoupleId = selected.id;
+      spaceSelector.value = activeCoupleId;
+      localStorage.setItem(`memory-house-space-${currentUser.id}`, activeCoupleId);
+      await loadSpaceDetails();
+      await loadMemories();
+    }
+
+    async function loadSpaceDetails() {
+      const space = spaces.find(item => item.id === activeCoupleId);
+      const { data: members, error } = await supabase
+        .from('couple_members')
+        .select('user_id')
+        .eq('couple_id', activeCoupleId);
+
+      if (error) {
+        spaceStatus.textContent = '無法讀取空間成員，請稍後再試。';
+        return;
+      }
+
+      const memberList = document.getElementById('memberList');
+      memberList.replaceChildren();
+      for (const member of members || []) {
+        const pill = document.createElement('span');
+        pill.className = 'member-pill';
+        pill.textContent = member.user_id === currentUser.id ? '你' : '另一位成員';
+        memberList.append(pill);
+      }
+      document.getElementById('memberCount').textContent = `成員 ${members.length}/2`;
+      inviteButton.disabled = members.length >= 2;
+      inviteButton.textContent = members.length >= 2 ? '空間已滿（2/2）' : '建立邀請連結 ♡';
+      spaceStatus.textContent = `目前空間：${space?.name || '回憶小屋'}`;
+      inviteLinkArea.classList.add('hidden');
+    }
+
+    async function acceptInviteIfPresent() {
+      const token = getInviteToken();
+      if (!token) return null;
+      spaceStatus.textContent = '正在接受邀請…';
+      const { data, error } = await supabase.rpc('accept_couple_invitation', { p_token: token });
+      if (error) {
+        spaceStatus.textContent = '加入失敗：請確認登入的是邀請指定的電子郵件，且邀請仍有效。';
+        return null;
+      }
+      cleanInviteFromUrl();
+      spaceStatus.textContent = '已加入對方的回憶空間 ♡';
+      return data;
+    }
+
+    async function startSignedIn(user) {
+      currentUser = user;
+      showPage(true);
+      const joinedSpaceId = await acceptInviteIfPresent();
+      await loadSpaces(joinedSpaceId);
+    }
 
     async function loadMemories() {
       const list = document.getElementById('memoryList');
-      list.textContent = '正在讀取回憶...';
-
+      if (!activeCoupleId) {
+        list.textContent = '建立或加入空間後，就能開始收藏回憶。';
+        return;
+      }
+      list.textContent = '正在讀取回憶…';
       const { data, error } = await supabase
         .from('memories')
         .select('*')
+        .eq('couple_id', activeCoupleId)
         .order('memory_date', { ascending: false });
 
       if (error) {
         list.textContent = '讀取失敗，請稍後再試。';
         return;
       }
-
       list.replaceChildren();
       if (!data.length) {
         list.textContent = '還沒有回憶，來收藏第一段吧！♡';
@@ -335,8 +520,8 @@
         remove.textContent = '刪除這段回憶';
         remove.addEventListener('click', async () => {
           if (!confirm('確定要刪除這段回憶嗎？')) return;
-          const { error } = await supabase.from('memories').delete().eq('id', item.id);
-          if (error) alert('刪除失敗，請稍後再試。');
+          const { error: deleteError } = await supabase.from('memories').delete().eq('id', item.id);
+          if (deleteError) alert('刪除失敗，請稍後再試。');
           else await loadMemories();
         });
         article.append(title, date, content, remove);
@@ -344,40 +529,119 @@
       }
     }
 
-    async function checkSession() {
-      const { data } = await supabase.auth.getSession();
-      showPage(!!data.session);
-      if (data.session) await loadMemories();
-    }
-
     document.getElementById('loginForm').addEventListener('submit', async (event) => {
       event.preventDefault();
-      loginMessage.textContent = '登入中...';
+      loginMessage.textContent = '登入中…';
       const email = document.getElementById('email').value;
       const password = document.getElementById('password').value;
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         loginMessage.textContent = '登入失敗，請檢查帳號或密碼。';
         return;
       }
       loginMessage.textContent = '';
-      showPage(true);
+      await startSignedIn(data.user);
+    });
+
+    document.getElementById('signupButton').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) {
+        loginMessage.textContent = '請先填寫電子郵件和密碼，再建立帳號。';
+        return;
+      }
+      loginMessage.textContent = '正在建立帳號…';
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: authRedirectUrl() }
+      });
+      if (error) {
+        loginMessage.textContent = '建立帳號失敗，請確認電子郵件格式和密碼設定。';
+        return;
+      }
+      if (data.session) {
+        loginMessage.textContent = '';
+        await startSignedIn(data.user);
+      } else {
+        loginMessage.textContent = '帳號已送出。請查看電子郵件完成驗證，再回到邀請連結登入。';
+      }
+    });
+
+    document.getElementById('createSpaceButton').addEventListener('click', async () => {
+      if (!currentUser) return;
+      spaceStatus.textContent = '正在建立空間…';
+      const { data, error } = await supabase.rpc('create_couple_space', { p_name: '回憶小屋' });
+      if (error) {
+        spaceStatus.textContent = '建立空間失敗，請確認已完成 Supabase 資料庫設定。';
+        return;
+      }
+      await loadSpaces(data);
+    });
+
+    spaceSelector.addEventListener('change', async () => {
+      activeCoupleId = spaceSelector.value;
+      localStorage.setItem(`memory-house-space-${currentUser.id}`, activeCoupleId);
+      await loadSpaceDetails();
       await loadMemories();
     });
 
+    inviteButton.addEventListener('click', async () => {
+      if (!activeCoupleId) return;
+      const invitedEmail = document.getElementById('inviteEmail').value.trim();
+      if (!invitedEmail) {
+        spaceStatus.textContent = '請先填寫對方建立 Supabase 帳號時使用的電子郵件。';
+        return;
+      }
+      inviteButton.disabled = true;
+      spaceStatus.textContent = '正在建立一次性邀請連結…';
+      const { data: token, error } = await supabase.rpc('create_couple_invitation', {
+        p_couple_id: activeCoupleId,
+        p_invited_email: invitedEmail
+      });
+      if (error) {
+        spaceStatus.textContent = '建立邀請失敗。空間最多兩位成員，請確認目前仍有空位。';
+        await loadSpaceDetails();
+        return;
+      }
+      const inviteUrl = new URL(window.location.pathname, window.location.origin);
+      inviteUrl.searchParams.set('invite', token);
+      document.getElementById('inviteLink').value = inviteUrl.toString();
+      inviteLinkArea.classList.remove('hidden');
+      spaceStatus.textContent = `邀請連結已建立，限 ${invitedEmail} 使用，7 天內有效且只能接受一次。請私下傳給對方。`;
+      inviteButton.disabled = false;
+    });
+
+    document.getElementById('copyInviteButton').addEventListener('click', async () => {
+      const field = document.getElementById('inviteLink');
+      try {
+        await navigator.clipboard.writeText(field.value);
+        spaceStatus.textContent = '邀請連結已複製，可以傳給對方了。';
+      } catch {
+        field.focus();
+        field.select();
+        spaceStatus.textContent = '請複製上方選取的邀請連結，再私下傳給對方。';
+      }
+    });
+
+    document.getElementById('memoryDate').value = today();
     document.getElementById('memoryForm').addEventListener('submit', async (event) => {
       event.preventDefault();
-      memoryMessage.textContent = '收藏中...';
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) {
-        memoryMessage.textContent = '登入狀態已失效，請重新登入。';
-        showPage(false);
+      memoryMessage.textContent = '收藏中…';
+      if (!currentUser || !activeCoupleId) {
+        memoryMessage.textContent = '請先建立或加入一個回憶空間。';
         return;
       }
       const title = document.getElementById('memoryTitle').value.trim();
       const content = document.getElementById('memoryContent').value;
       const memory_date = document.getElementById('memoryDate').value;
-      const { error } = await supabase.from('memories').insert({ title, content, memory_date });
+      const { error } = await supabase.from('memories').insert({
+        user_id: currentUser.id,
+        couple_id: activeCoupleId,
+        title,
+        content,
+        memory_date
+      });
       if (error) {
         memoryMessage.textContent = '收藏失敗，請稍後再試。';
         return;
@@ -390,14 +654,31 @@
 
     document.getElementById('logoutButton').addEventListener('click', async () => {
       await supabase.auth.signOut();
+      currentUser = null;
+      activeCoupleId = null;
       showPage(false);
     });
 
     supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') showPage(false);
+      if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        activeCoupleId = null;
+        showPage(false);
+      }
     });
+
+    async function checkSession() {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) await startSignedIn(data.session.user);
+      else {
+        showPage(false);
+        if (getInviteToken()) loginMessage.textContent = '請登入或建立帳號，接受回憶空間邀請。';
+      }
+    }
 
     checkSession();
   </script>
 </body>
 </html>
+
+
