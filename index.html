@@ -222,12 +222,25 @@
     .space-note { margin:0; color:var(--muted); font-size:13px; line-height:1.7; }
     .space-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; margin-top:18px; }
     .space-controls select { margin:0; }
+    .create-space-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,.7fr) auto; gap:10px; margin-top:12px; }
+    .create-space-grid input, .create-space-grid select { margin:0; }
+    .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .field-label { display:block; color:#806b64; font-size:13px; }
+    .field-label input, .field-label select { margin-top:7px; }
+    .settings-form button, .profile-form button { width:100%; margin-top:12px; }
+    .countdown { margin:13px 0; padding:14px; border-radius:15px; background:#f8f1ec; color:#805f59; line-height:1.8; text-align:center; }
+    .cover-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; margin-top:16px; }
+    .cover-tools input { margin-top:7px; }
+    .cover-preview, .memory-photo { display:block; width:100%; max-height:320px; object-fit:cover; margin-top:14px; border-radius:16px; }
+    .memory-photo { max-height:420px; }
+    .photo-preview { display:block; width:100%; max-height:220px; object-fit:cover; margin-top:10px; border-radius:14px; }
     select { width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; background:#fffdfb; color:#514b49; font:inherit; }
     .member-strip { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
     .member-pill { padding:8px 11px; border-radius:999px; background:#f7eee9; color:#866964; font-size:12px; }
     .invite-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; margin-top:14px; }
     .invite-tools input { margin:0; min-width:0; font-size:13px; }
     .invite-button { margin-top:16px; }
+    .leave-button { width:100%; margin-top:10px; background:#f0e6e1; color:#805f59; font-size:13px; }
     .space-status { min-height:20px; margin:10px 0 0; color:#9d7770; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
     button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
     .secondary-button { background:#eee3dd; color:#795e59; }
@@ -241,6 +254,7 @@
       .card { padding: 22px 18px; }
       .space-top { display:block; }
       .space-controls { grid-template-columns:1fr; }
+      .create-space-grid, .settings-grid, .cover-tools { grid-template-columns:1fr; }
       .invite-tools { grid-template-columns:1fr; }
     }
   </style>
@@ -283,9 +297,23 @@
         <div class="space-controls">
           <label class="hidden" for="spaceSelector">選擇回憶空間</label>
           <select id="spaceSelector" aria-label="選擇回憶空間"></select>
-          <button id="createSpaceButton" class="secondary-button" type="button">建立新空間</button>
+        </div>
+        <div class="create-space-grid">
+          <label class="hidden" for="newSpaceName">新空間名稱</label>
+          <input id="newSpaceName" type="text" maxlength="60" placeholder="新空間名稱（例如：我們的小宇宙）">
+          <label class="hidden" for="newSpaceType">新空間類型</label>
+          <select id="newSpaceType" aria-label="新空間類型">
+            <option value="friend">朋友</option>
+            <option value="lover">戀人</option>
+            <option value="bestie">閨蜜</option>
+            <option value="best_friends">死黨</option>
+            <option value="family">家人</option>
+          </select>
+          <button id="createSpaceButton" class="secondary-button" type="button">建立空間</button>
         </div>
         <div class="member-strip" id="memberList"></div>
+        <p class="space-note" style="margin-top:14px;">退出會立即移除你的存取權，不需其他成員核准；回憶會保留給仍在空間的成員。此功能適用於至少有兩位有效成員的空間。</p>
+        <button id="leaveSpaceButton" class="leave-button" type="button">申請退出這個空間</button>
         <label class="space-note" for="inviteEmail">邀請對方的電子郵件</label>
         <input id="inviteEmail" type="email" placeholder="對方註冊 Supabase 的電子郵件" autocomplete="email">
         <button id="inviteButton" class="primary invite-button" type="button">建立邀請連結 ♡</button>
@@ -295,7 +323,53 @@
           <button id="copyInviteButton" class="secondary-button" type="button">複製連結</button>
         </div>
         <p class="space-status" id="spaceStatus" role="status" aria-live="polite">正在讀取空間…</p>
-        <p class="space-note">邀請連結有效 7 天且只能使用一次。請私下傳給對方；對方需要登入或建立自己的帳號才能加入。</p>
+        <p class="space-note">戀人空間最多 2 人；朋友、閨蜜、死黨和家人空間最多 10 人。邀請連結綁定指定電子郵件，有效 7 天且只能使用一次。</p>
+      </div>
+      <div class="card space-card">
+        <h2>自訂這個回憶小屋</h2>
+        <form id="spaceProfileForm" class="settings-form">
+          <div class="settings-grid">
+            <label class="field-label">小屋名稱
+              <input id="spaceName" type="text" maxlength="60" required placeholder="為這個空間取個名字">
+            </label>
+            <label class="field-label">空間類型
+              <select id="spaceType">
+                <option value="friend">朋友</option>
+                <option value="lover">戀人</option>
+                <option value="bestie">閨蜜</option>
+                <option value="best_friends">死黨</option>
+                <option value="family">家人</option>
+              </select>
+            </label>
+            <label class="field-label">重要紀念日
+              <input id="anniversaryDate" type="date">
+            </label>
+          </div>
+          <div class="countdown" id="anniversaryCountdown">選擇日期後，這裡會顯示一起度過的天數和下次紀念日倒數。</div>
+          <button class="primary" type="submit">儲存小屋設定</button>
+        </form>
+
+        <form id="memberProfileForm" class="profile-form">
+          <h3>設定我的稱呼</h3>
+          <div class="settings-grid">
+            <label class="field-label">顯示名稱
+              <input id="displayName" type="text" maxlength="60" placeholder="例如：小安">
+            </label>
+            <label class="field-label">英文縮寫
+              <input id="initials" type="text" maxlength="6" pattern="[A-Za-z]{1,6}" placeholder="例如：AN" autocapitalize="characters">
+            </label>
+          </div>
+          <button class="secondary-button" type="submit">儲存我的稱呼</button>
+        </form>
+
+        <div class="cover-tools">
+          <label class="field-label">小屋封面照片（JPG、PNG 或 WebP，10 MB 內）
+            <input id="coverPhotoInput" type="file" accept="image/jpeg,image/png,image/webp">
+          </label>
+          <button id="uploadCoverButton" class="secondary-button" type="button">更新封面照片</button>
+        </div>
+        <img id="spaceCoverPreview" class="cover-preview hidden" alt="回憶空間封面照片">
+        <p class="space-status" id="settingsMessage" role="status" aria-live="polite"></p>
       </div>
       <div class="card">
         <h1>回憶小屋 ♡</h1>
@@ -307,6 +381,9 @@
           <input id="memoryTitle" placeholder="這段回憶的標題" aria-label="這段回憶的標題" required>
           <textarea id="memoryContent" placeholder="今天發生了什麼呢？" aria-label="回憶內容"></textarea>
           <input id="memoryDate" type="date" aria-label="回憶日期" required>
+          <label class="field-label" for="memoryPhotoInput" style="margin-top:14px;">附上一張照片（JPG、PNG 或 WebP，10 MB 內）</label>
+          <input id="memoryPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="選擇回憶照片">
+          <img id="memoryPhotoPreview" class="photo-preview hidden" alt="回憶照片預覽">
           <button class="primary" type="submit">收藏這段回憶 ♡</button>
         </form>
         <p id="memoryMessage" role="status" aria-live="polite"></p>
@@ -337,10 +414,23 @@
     const spaceStatus = document.getElementById('spaceStatus');
     const spaceSelector = document.getElementById('spaceSelector');
     const inviteButton = document.getElementById('inviteButton');
+    const leaveSpaceButton = document.getElementById('leaveSpaceButton');
     const inviteLinkArea = document.getElementById('inviteLinkArea');
+    const settingsMessage = document.getElementById('settingsMessage');
+    const spaceTypeLabels = {
+      friend: '朋友', lover: '戀人', bestie: '閨蜜',
+      best_friends: '死黨', family: '家人'
+    };
+    const photoExtensions = {
+      'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'
+    };
     let currentUser = null;
     let spaces = [];
-    let activeCoupleId = null;
+    let activeSpaceId = null;
+    let memoryPhotoUrls = [];
+    let coverPhotoUrl = null;
+    let coverPreviewUrl = null;
+    let memoryPreviewUrl = null;
 
     function showPage(isLoggedIn) {
       loginPage.classList.toggle('hidden', isLoggedIn);
@@ -351,6 +441,78 @@
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
       return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+    }
+
+    function updateAnniversaryCountdown(dateValue) {
+      const output = document.getElementById('anniversaryCountdown');
+      if (!dateValue) {
+        output.textContent = '設定重要日期後，這裡會顯示一起度過的天數和下次紀念日倒數。';
+        return;
+      }
+      const [year, month, day] = dateValue.split('-').map(Number);
+      const start = new Date(year, month - 1, day);
+      const now = new Date();
+      const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const daysSince = Math.floor((todayDate - start) / 86400000) + 1;
+      let nextAnniversary = new Date(todayDate.getFullYear(), month - 1, day);
+      if (nextAnniversary < todayDate) {
+        nextAnniversary = new Date(todayDate.getFullYear() + 1, month - 1, day);
+      }
+      const untilNext = Math.round((nextAnniversary - todayDate) / 86400000);
+      const elapsedText = daysSince > 0
+        ? `已經一起 ${daysSince.toLocaleString()} 天 ♡`
+        : `距離這個重要日子還有 ${Math.abs(daysSince - 1)} 天`;
+      const nextText = untilNext === 0
+        ? '今天就是紀念日，祝你們有美好的一天！'
+        : `距離下一個紀念日還有 ${untilNext} 天`;
+      output.textContent = `${elapsedText}　${nextText}`;
+    }
+
+    function setSpaceSettingsEnabled(enabled) {
+      for (const formId of ['spaceProfileForm', 'memberProfileForm']) {
+        document.getElementById(formId).querySelectorAll('input, select, button').forEach(control => {
+          control.disabled = !enabled;
+        });
+      }
+      document.getElementById('coverPhotoInput').disabled = !enabled;
+      document.getElementById('uploadCoverButton').disabled = !enabled;
+    }
+
+    function validatePhoto(file) {
+      if (!file) return '請先選擇照片。';
+      if (!photoExtensions[file.type]) return '照片格式請使用 JPG、PNG 或 WebP。';
+      if (file.size > 10 * 1024 * 1024) return '照片大小不能超過 10 MB。';
+      return '';
+    }
+
+    async function uploadPrivatePhoto(file) {
+      const extension = photoExtensions[file.type];
+      const path = `${activeSpaceId}/${crypto.randomUUID()}.${extension}`;
+      const { error } = await supabase.storage.from('memory-photos').upload(path, file, {
+        contentType: file.type,
+        cacheControl: '60',
+        upsert: false
+      });
+      if (error) throw error;
+      return path;
+    }
+
+    async function downloadPrivatePhotoUrl(path) {
+      const { data, error } = await supabase.storage.from('memory-photos').download(path);
+      if (error || !data) return null;
+      return URL.createObjectURL(data);
+    }
+
+    function clearMemoryPhotoUrls() {
+      memoryPhotoUrls.forEach(url => URL.revokeObjectURL(url));
+      memoryPhotoUrls = [];
+    }
+
+    function clearCoverPreviewUrls() {
+      if (coverPhotoUrl) URL.revokeObjectURL(coverPhotoUrl);
+      if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+      coverPhotoUrl = null;
+      coverPreviewUrl = null;
     }
 
     function getInviteToken() {
@@ -377,23 +539,28 @@
     }
 
     async function loadSpaces(preferredId = null) {
+      clearMemoryPhotoUrls();
+      clearCoverPreviewUrls();
+      if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+      coverPreviewUrl = null;
       spaceStatus.textContent = '正在讀取空間…';
       const { data: membershipRows, error: membershipError } = await supabase
-        .from('couple_members')
-        .select('couple_id')
-        .eq('user_id', currentUser.id);
+        .from('space_members')
+        .select('space_id')
+        .eq('user_id', currentUser.id)
+        .is('left_at', null);
 
       if (membershipError) {
         showDatabaseSetupMessage();
         return;
       }
 
-      const ids = [...new Set((membershipRows || []).map(row => row.couple_id))];
+      const ids = [...new Set((membershipRows || []).map(row => row.space_id))];
       spaces = [];
       if (ids.length) {
         const { data, error } = await supabase
-          .from('couples')
-          .select('id, name')
+          .from('memory_spaces')
+          .select('id, name, space_type, member_limit, anniversary_date, cover_photo_path')
           .in('id', ids)
           .order('created_at', { ascending: true });
         if (error) {
@@ -407,14 +574,16 @@
       for (const space of spaces) {
         const option = document.createElement('option');
         option.value = space.id;
-        option.textContent = space.name;
+        option.textContent = `${space.name} · ${spaceTypeLabels[space.space_type] || '朋友'}`;
         spaceSelector.append(option);
       }
 
       if (!spaces.length) {
-        activeCoupleId = null;
+        activeSpaceId = null;
         spaceSelector.disabled = true;
         inviteButton.disabled = true;
+        leaveSpaceButton.disabled = true;
+        setSpaceSettingsEnabled(false);
         document.getElementById('memberCount').textContent = '尚無空間';
         document.getElementById('memberList').replaceChildren();
         spaceStatus.textContent = '先建立一個空間，或打開對方傳來的邀請連結加入。';
@@ -424,23 +593,29 @@
       }
 
       spaceSelector.disabled = false;
+      setSpaceSettingsEnabled(true);
       const savedId = localStorage.getItem(`memory-house-space-${currentUser.id}`);
       const selected = spaces.find(item => item.id === preferredId)
         || spaces.find(item => item.id === savedId)
         || spaces[0];
-      activeCoupleId = selected.id;
-      spaceSelector.value = activeCoupleId;
-      localStorage.setItem(`memory-house-space-${currentUser.id}`, activeCoupleId);
+      activeSpaceId = selected.id;
+      spaceSelector.value = activeSpaceId;
+      localStorage.setItem(`memory-house-space-${currentUser.id}`, activeSpaceId);
       await loadSpaceDetails();
       await loadMemories();
     }
 
     async function loadSpaceDetails() {
-      const space = spaces.find(item => item.id === activeCoupleId);
+      clearCoverPreviewUrls();
+      document.getElementById('coverPhotoInput').value = '';
+      const coverPreview = document.getElementById('spaceCoverPreview');
+      coverPreview.classList.add('hidden');
+      coverPreview.removeAttribute('src');
+      const space = spaces.find(item => item.id === activeSpaceId);
       const { data: members, error } = await supabase
-        .from('couple_members')
-        .select('user_id')
-        .eq('couple_id', activeCoupleId);
+        .from('space_members')
+        .select('user_id, display_name, initials, left_at')
+        .eq('space_id', activeSpaceId);
 
       if (error) {
         spaceStatus.textContent = '無法讀取空間成員，請稍後再試。';
@@ -452,13 +627,45 @@
       for (const member of members || []) {
         const pill = document.createElement('span');
         pill.className = 'member-pill';
-        pill.textContent = member.user_id === currentUser.id ? '你' : '另一位成員';
+        if (member.left_at) {
+          pill.textContent = member.user_id === currentUser.id ? '你已退出' : `${member.display_name || '成員'} 已退出`;
+          pill.style.background = '#f0ecea';
+          pill.style.color = '#a99a93';
+        } else {
+          const ownLabel = member.user_id === currentUser.id ? '（你）' : '';
+          const initialsLabel = member.initials ? `${member.initials} · ` : '';
+          const fallbackName = member.user_id === currentUser.id ? '你' : '成員';
+          pill.textContent = `${initialsLabel}${member.display_name || fallbackName}${ownLabel}`;
+        }
         memberList.append(pill);
       }
-      document.getElementById('memberCount').textContent = `成員 ${members.length}/2`;
-      inviteButton.disabled = members.length >= 2;
-      inviteButton.textContent = members.length >= 2 ? '空間已滿（2/2）' : '建立邀請連結 ♡';
-      spaceStatus.textContent = `目前空間：${space?.name || '回憶小屋'}`;
+      const activeMemberCount = (members || []).filter(member => !member.left_at).length;
+      const memberLimit = space?.member_limit || 10;
+      document.getElementById('memberCount').textContent = `成員 ${activeMemberCount}/${memberLimit}`;
+      inviteButton.disabled = activeMemberCount >= memberLimit;
+      inviteButton.textContent = activeMemberCount >= memberLimit ? '空間已滿' : '建立邀請連結 ♡';
+      leaveSpaceButton.disabled = activeMemberCount < 2;
+      document.getElementById('spaceName').value = space?.name || '';
+      document.getElementById('spaceType').value = space?.space_type || 'friend';
+      document.getElementById('anniversaryDate').value = space?.anniversary_date || '';
+      updateAnniversaryCountdown(space?.anniversary_date || '');
+      const ownProfile = (members || []).find(member => member.user_id === currentUser.id && !member.left_at);
+      document.getElementById('displayName').value = ownProfile?.display_name || '';
+      document.getElementById('initials').value = ownProfile?.initials || '';
+      if (space?.cover_photo_path) {
+        coverPhotoUrl = await downloadPrivatePhotoUrl(space.cover_photo_path);
+        if (coverPhotoUrl) {
+          coverPreview.src = coverPhotoUrl;
+          coverPreview.classList.remove('hidden');
+        } else {
+          coverPreview.removeAttribute('src');
+          coverPreview.classList.add('hidden');
+        }
+      } else {
+        coverPreview.removeAttribute('src');
+        coverPreview.classList.add('hidden');
+      }
+      spaceStatus.textContent = `目前空間：${space?.name || '回憶小屋'} · ${spaceTypeLabels[space?.space_type] || '朋友'}`;
       inviteLinkArea.classList.add('hidden');
     }
 
@@ -466,7 +673,7 @@
       const token = getInviteToken();
       if (!token) return null;
       spaceStatus.textContent = '正在接受邀請…';
-      const { data, error } = await supabase.rpc('accept_couple_invitation', { p_token: token });
+      const { data, error } = await supabase.rpc('accept_space_invitation', { p_token: token });
       if (error) {
         spaceStatus.textContent = '加入失敗：請確認登入的是邀請指定的電子郵件，且邀請仍有效。';
         return null;
@@ -485,7 +692,8 @@
 
     async function loadMemories() {
       const list = document.getElementById('memoryList');
-      if (!activeCoupleId) {
+      clearMemoryPhotoUrls();
+      if (!activeSpaceId) {
         list.textContent = '建立或加入空間後，就能開始收藏回憶。';
         return;
       }
@@ -493,7 +701,7 @@
       const { data, error } = await supabase
         .from('memories')
         .select('*')
-        .eq('couple_id', activeCoupleId)
+        .eq('space_id', activeSpaceId)
         .order('memory_date', { ascending: false });
 
       if (error) {
@@ -515,16 +723,33 @@
         date.textContent = item.memory_date;
         const content = document.createElement('p');
         content.textContent = item.content || '';
+        article.append(title, date, content);
+        if (item.photo_path) {
+          const photoUrl = await downloadPrivatePhotoUrl(item.photo_path);
+          if (photoUrl) {
+            const photo = document.createElement('img');
+            photo.className = 'memory-photo';
+            photo.src = photoUrl;
+            photo.alt = item.title ? `${item.title} 的回憶照片` : '回憶照片';
+            photo.loading = 'lazy';
+            memoryPhotoUrls.push(photoUrl);
+            article.append(photo);
+          }
+        }
         const remove = document.createElement('button');
         remove.className = 'delete';
         remove.textContent = '刪除這段回憶';
         remove.addEventListener('click', async () => {
           if (!confirm('確定要刪除這段回憶嗎？')) return;
           const { error: deleteError } = await supabase.from('memories').delete().eq('id', item.id);
-          if (deleteError) alert('刪除失敗，請稍後再試。');
-          else await loadMemories();
+          if (deleteError) {
+            alert('刪除失敗，請稍後再試。');
+          } else {
+            if (item.photo_path) await supabase.storage.from('memory-photos').remove([item.photo_path]);
+            await loadMemories();
+          }
         });
-        article.append(title, date, content, remove);
+        article.append(remove);
         list.append(article);
       }
     }
@@ -570,24 +795,144 @@
 
     document.getElementById('createSpaceButton').addEventListener('click', async () => {
       if (!currentUser) return;
+      const name = document.getElementById('newSpaceName').value.trim() || '回憶小屋';
+      const type = document.getElementById('newSpaceType').value;
       spaceStatus.textContent = '正在建立空間…';
-      const { data, error } = await supabase.rpc('create_couple_space', { p_name: '回憶小屋' });
+      const { data, error } = await supabase.rpc('create_memory_space', {
+        p_name: name,
+        p_space_type: type
+      });
       if (error) {
         spaceStatus.textContent = '建立空間失敗，請確認已完成 Supabase 資料庫設定。';
         return;
       }
+      document.getElementById('newSpaceName').value = '';
       await loadSpaces(data);
     });
 
+    document.getElementById('spaceProfileForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!activeSpaceId) return;
+      settingsMessage.textContent = '正在儲存小屋設定…';
+      const { error } = await supabase.rpc('save_space_profile', {
+        p_space_id: activeSpaceId,
+        p_name: document.getElementById('spaceName').value.trim(),
+        p_space_type: document.getElementById('spaceType').value,
+        p_anniversary_date: document.getElementById('anniversaryDate').value || null
+      });
+      if (error) {
+        settingsMessage.textContent = '儲存失敗。請確認名稱和空間類型，或成員數符合上限。';
+        return;
+      }
+      settingsMessage.textContent = '小屋設定已儲存。';
+      await loadSpaces(activeSpaceId);
+    });
+
+    document.getElementById('anniversaryDate').addEventListener('input', event => {
+      updateAnniversaryCountdown(event.target.value);
+    });
+
+    document.getElementById('memberProfileForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!activeSpaceId) return;
+      settingsMessage.textContent = '正在儲存稱呼…';
+      const { error } = await supabase.rpc('save_member_profile', {
+        p_space_id: activeSpaceId,
+        p_display_name: document.getElementById('displayName').value.trim() || null,
+        p_initials: document.getElementById('initials').value.trim().toUpperCase() || null
+      });
+      if (error) {
+        settingsMessage.textContent = '儲存稱呼失敗。英文縮寫請使用 1 至 6 個英文字母。';
+        return;
+      }
+      settingsMessage.textContent = '你的稱呼已儲存。';
+      await loadSpaceDetails();
+    });
+
     spaceSelector.addEventListener('change', async () => {
-      activeCoupleId = spaceSelector.value;
-      localStorage.setItem(`memory-house-space-${currentUser.id}`, activeCoupleId);
+      activeSpaceId = spaceSelector.value;
+      localStorage.setItem(`memory-house-space-${currentUser.id}`, activeSpaceId);
       await loadSpaceDetails();
       await loadMemories();
     });
 
+    document.getElementById('coverPhotoInput').addEventListener('change', event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const problem = validatePhoto(file);
+      if (problem) {
+        settingsMessage.textContent = problem;
+        event.target.value = '';
+        return;
+      }
+      const preview = document.getElementById('spaceCoverPreview');
+      if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+      coverPreviewUrl = URL.createObjectURL(file);
+      preview.src = coverPreviewUrl;
+      preview.classList.remove('hidden');
+    });
+
+    document.getElementById('uploadCoverButton').addEventListener('click', async () => {
+      if (!activeSpaceId) return;
+      const file = document.getElementById('coverPhotoInput').files[0];
+      const problem = validatePhoto(file);
+      if (problem) {
+        settingsMessage.textContent = problem;
+        return;
+      }
+      settingsMessage.textContent = '正在上傳封面照片…';
+      const space = spaces.find(item => item.id === activeSpaceId);
+      let newPath;
+      try {
+        newPath = await uploadPrivatePhoto(file);
+      } catch {
+        settingsMessage.textContent = '照片上傳失敗，請確認已設定 Supabase 私人儲存空間。';
+        return;
+      }
+      const { error } = await supabase.rpc('save_space_cover_photo', {
+        p_space_id: activeSpaceId,
+        p_photo_path: newPath
+      });
+      if (error) {
+        await supabase.storage.from('memory-photos').remove([newPath]);
+        settingsMessage.textContent = '封面儲存失敗，請稍後再試。';
+        return;
+      }
+      if (space?.cover_photo_path) {
+        await supabase.storage.from('memory-photos').remove([space.cover_photo_path]);
+      }
+      document.getElementById('coverPhotoInput').value = '';
+      settingsMessage.textContent = '小屋封面已更新。';
+      await loadSpaces(activeSpaceId);
+    });
+
+    document.getElementById('memoryPhotoInput').addEventListener('change', event => {
+      const file = event.target.files[0];
+      const preview = document.getElementById('memoryPhotoPreview');
+      if (!file) {
+        if (memoryPreviewUrl) URL.revokeObjectURL(memoryPreviewUrl);
+        memoryPreviewUrl = null;
+        preview.classList.add('hidden');
+        preview.removeAttribute('src');
+        return;
+      }
+      const problem = validatePhoto(file);
+      if (problem) {
+        memoryMessage.textContent = problem;
+        event.target.value = '';
+        if (memoryPreviewUrl) URL.revokeObjectURL(memoryPreviewUrl);
+        memoryPreviewUrl = null;
+        preview.classList.add('hidden');
+        return;
+      }
+      if (memoryPreviewUrl) URL.revokeObjectURL(memoryPreviewUrl);
+      memoryPreviewUrl = URL.createObjectURL(file);
+      preview.src = memoryPreviewUrl;
+      preview.classList.remove('hidden');
+    });
+
     inviteButton.addEventListener('click', async () => {
-      if (!activeCoupleId) return;
+      if (!activeSpaceId) return;
       const invitedEmail = document.getElementById('inviteEmail').value.trim();
       if (!invitedEmail) {
         spaceStatus.textContent = '請先填寫對方建立 Supabase 帳號時使用的電子郵件。';
@@ -595,12 +940,12 @@
       }
       inviteButton.disabled = true;
       spaceStatus.textContent = '正在建立一次性邀請連結…';
-      const { data: token, error } = await supabase.rpc('create_couple_invitation', {
-        p_couple_id: activeCoupleId,
+      const { data: token, error } = await supabase.rpc('create_space_invitation', {
+        p_space_id: activeSpaceId,
         p_invited_email: invitedEmail
       });
       if (error) {
-        spaceStatus.textContent = '建立邀請失敗。空間最多兩位成員，請確認目前仍有空位。';
+        spaceStatus.textContent = '建立邀請失敗。請確認空間仍有名額，且已完成 Supabase 資料庫設定。';
         await loadSpaceDetails();
         return;
       }
@@ -624,45 +969,98 @@
       }
     });
 
+    leaveSpaceButton.addEventListener('click', async () => {
+      if (!activeSpaceId) return;
+      const leavingSpace = spaces.find(space => space.id === activeSpaceId);
+      const confirmed = confirm(
+        `確定要退出「${leavingSpace?.name || '回憶小屋'}」嗎？` +
+        '\n退出後，你會立刻失去這個空間的查看和管理權限。' +
+        '\n共同回憶不會刪除，會保留給仍在空間的成員。'
+      );
+      if (!confirmed) return;
+
+      leaveSpaceButton.disabled = true;
+      spaceStatus.textContent = '正在退出空間…';
+      const { error } = await supabase.rpc('leave_memory_space', {
+        p_space_id: activeSpaceId
+      });
+      if (error) {
+        spaceStatus.textContent = '退出失敗。此功能需要另一位成員仍在空間，並且已完成資料庫設定。';
+        await loadSpaceDetails();
+        return;
+      }
+
+      await loadSpaces();
+      spaceStatus.textContent = `你已退出「${leavingSpace?.name || '回憶小屋'}」。共同回憶仍保留給其他成員。`;
+    });
+
     document.getElementById('memoryDate').value = today();
     document.getElementById('memoryForm').addEventListener('submit', async (event) => {
       event.preventDefault();
       memoryMessage.textContent = '收藏中…';
-      if (!currentUser || !activeCoupleId) {
+      if (!currentUser || !activeSpaceId) {
         memoryMessage.textContent = '請先建立或加入一個回憶空間。';
         return;
+      }
+      const photoFile = document.getElementById('memoryPhotoInput').files[0];
+      if (photoFile) {
+        const photoProblem = validatePhoto(photoFile);
+        if (photoProblem) {
+          memoryMessage.textContent = photoProblem;
+          return;
+        }
       }
       const title = document.getElementById('memoryTitle').value.trim();
       const content = document.getElementById('memoryContent').value;
       const memory_date = document.getElementById('memoryDate').value;
+      let photoPath = null;
+      if (photoFile) {
+        memoryMessage.textContent = '正在上傳照片…';
+        try {
+          photoPath = await uploadPrivatePhoto(photoFile);
+        } catch {
+          memoryMessage.textContent = '照片上傳失敗，請確認 Supabase 私人儲存設定。';
+          return;
+        }
+      }
       const { error } = await supabase.from('memories').insert({
         user_id: currentUser.id,
-        couple_id: activeCoupleId,
+        space_id: activeSpaceId,
         title,
         content,
-        memory_date
+        memory_date,
+        photo_path: photoPath
       });
       if (error) {
+        if (photoPath) await supabase.storage.from('memory-photos').remove([photoPath]);
         memoryMessage.textContent = '收藏失敗，請稍後再試。';
         return;
       }
       memoryMessage.textContent = '這段回憶已經收藏好了 ♡';
       document.getElementById('memoryForm').reset();
+      if (memoryPreviewUrl) URL.revokeObjectURL(memoryPreviewUrl);
+      memoryPreviewUrl = null;
+      document.getElementById('memoryPhotoPreview').classList.add('hidden');
+      document.getElementById('memoryPhotoPreview').removeAttribute('src');
       document.getElementById('memoryDate').value = today();
       await loadMemories();
     });
 
     document.getElementById('logoutButton').addEventListener('click', async () => {
       await supabase.auth.signOut();
+      clearMemoryPhotoUrls();
+      clearCoverPreviewUrls();
       currentUser = null;
-      activeCoupleId = null;
+      activeSpaceId = null;
       showPage(false);
     });
 
     supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
+        clearMemoryPhotoUrls();
+        clearCoverPreviewUrls();
         currentUser = null;
-        activeCoupleId = null;
+        activeSpaceId = null;
         showPage(false);
       }
     });
@@ -680,5 +1078,7 @@
   </script>
 </body>
 </html>
+
+
 
 
