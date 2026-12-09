@@ -6,6 +6,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>我們的小小回憶 ♡</title>
 
+  
+/* ===== 回憶小屋登入封面 ===== */
+
+.login-card {
+  max-width: 480px;
+  margin: 55px auto;
+  padding: 36px 32px;
+  background: rgba(255, 252, 249, .96);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 30px;
+  box-shadow: 0 20px 60px rgba(120, 90, 80, .12);
+}
+
+.login-brand {
+  text-align: center;
+  color: #b98783;
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin-bottom: 22px;
+}
+
+.login-symbol {
+  text-align: center;
+  font-size: 38px;
+  color: #bd8987;
+  margin-bottom: 8px;
+}
+
+.login-title {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: #795e59;
+}
+
+.login-subtitle {
+  text-align: center;
+  color: #a18d84;
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 12px 0 24px;
+}
+
+.login-art {
+  position: relative;
+  height: 155px;
+  margin: 20px 0 28px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 25% 30%, #fff8ed 0 8%, transparent 9%),
+    radial-gradient(circle at 75% 70%, #f4d9d1 0 12%, transparent 13%),
+    linear-gradient(135deg, #ead8ce, #f7eae2, #e9d9d0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-art::before {
+  content: "♡";
+  position: absolute;
+  font-size: 100px;
+  color: rgba(185,135,131,.35);
+  transform: rotate(-12deg);
+}
+
+.login-art::after {
+  content: "OUR LITTLE WORLD";
+  position: absolute;
+  bottom: 20px;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #9b7770;
+}
+
+.login-form input {
+  background: #fbf7f3;
+  border: 1px solid #eee2dc;
+  padding: 15px;
+  border-radius: 14px;
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: #c99b94;
+  box-shadow: 0 0 0 3px rgba(185,135,131,.12);
+}
+
+.login-button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #c99b94, #ad7775);
+  letter-spacing: 2px;
+}
+
+.login-footer {
+  margin-top: 25px;
+  text-align: center;
+  color: #b5a49c;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 520px) {
+  .login-card {
+    margin: 24px auto;
+    padding: 28px 22px;
+  }
+
+  .login-title {
+    font-size: 28px;
+  }
+}
+
 <style>
 * { box-sizing: border-box; }
 
@@ -117,25 +233,50 @@ footer {
 
 <main class="container">
 
-  <!-- 登入畫面 -->
-  <section class="card" id="loginPage">
-    <h1>♡</h1>
-    <h1>我們的小小回憶</h1>
-    <p class="subtitle">
-      廖奕傑 ♡ 黃怡蒨<br>
-      LYJ ♡ HYQ<br>
-      把每一個值得珍藏的瞬間，好好留下來。
-    </p>
+ 
+<!-- 登入畫面 -->
+<section class="card login-card" id="loginPage">
 
-    <form id="loginForm">
-      <input id="email" type="email" placeholder="電子郵件" required>
-      <input id="password" type="password" placeholder="密碼" required>
-      <button class="primary" type="submit">進入我們的回憶 ♡</button>
-    </form>
+  <div class="login-brand">MEMORY HOUSE</div>
 
-    <p id="loginMessage" role="status"></p>
-    <footer>從 2026 年 8 月 16 日開始 ♡</footer>
-  </section>
+  <div class="login-symbol">♡</div>
+
+  <h1 class="login-title">回憶小屋</h1>
+
+  <p class="login-subtitle">
+    把平凡的日子，收藏成特別的回憶。
+  </p>
+
+  <div class="login-art"></div>
+
+  <form id="loginForm" class="login-form">
+    <input
+      id="email"
+      type="email"
+      placeholder="電子郵件"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="密碼"
+      required
+    >
+
+    <button class="login-button" type="submit">
+      登入 ♡
+    </button>
+  </form>
+
+  <p id="loginMessage" role="status"></p>
+
+  <div class="login-footer">
+    私人回憶空間 · 專屬於兩個人的小世界
+  </div>
+
+</section>
+
 
   <!-- 回憶首頁 -->
   <section id="homePage" class="hidden">
